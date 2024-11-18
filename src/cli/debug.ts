@@ -13,17 +13,20 @@
  * limitations under the License.
  */
 
-import { isArray, isEmpty, mapValues } from 'lodash/fp';
-
 import { getOptions } from '../lib/options';
 import * as logger from '../lib/logger';
+import { isArray } from '../lib/type-check';
+import { isEmpty } from '../lib/helpers';
 
 export function debug(): void {
   const options = getOptions();
 
-  const stringifiedOptions = mapValues(
-    (value) => (isArray(value) && !isEmpty(value) ? value.join(', ') : value),
-    options,
+  const stringifiedOptions = Object.entries(options).reduce(
+    (acc, [key, value]) => {
+      acc[key] = isArray(value) && !isEmpty(value) ? value.join(', ') : value;
+      return acc;
+    },
+    {} as Record<string, unknown>,
   );
 
   logger.empty();
